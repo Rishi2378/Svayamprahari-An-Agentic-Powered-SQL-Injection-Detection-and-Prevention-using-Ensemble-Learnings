@@ -41,3 +41,9 @@ Thumbs.db
 # Backup files
 *.bak
 
+# IEEE Paper & LaTeX files (kept locally only)
+IEEE_Paper_Latex_Code.txt
+Suraksha_AI_IEEE_Paper.md
+Suraksha_AI_IEEE_Paper.txt
+bib_temp.txt
+

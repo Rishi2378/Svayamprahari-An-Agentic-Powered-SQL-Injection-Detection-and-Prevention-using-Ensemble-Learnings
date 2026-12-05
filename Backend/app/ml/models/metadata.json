@@ -1,5 +1,5 @@
 {
-  "training_date": "2026-08-02T06:34:39.268576Z",
+  "training_date": "2026-11-13T13:55:13.625082Z",
   "dataset_name": "default_dataset.csv",
   "model_version": "1.0.0",
   "best_model": "Random Forest",
@@ -9,8 +9,8 @@
     "recall": 1.0,
     "f1_score": 1.0,
     "roc_auc": 1.0,
-    "training_time": 0.14615821838378906,
-    "prediction_time": 0.030545473098754883,
+    "training_time": 0.23924493789672852,
+    "prediction_time": 0.03207588195800781,
     "filename": "random_forest.pkl"
   },
   "comparison": {
@@ -20,8 +20,8 @@
       "recall": 1.0,
       "f1_score": 1.0,
       "roc_auc": 1.0,
-      "training_time": 0.14615821838378906,
-      "prediction_time": 0.030545473098754883,
+      "training_time": 0.23924493789672852,
+      "prediction_time": 0.03207588195800781,
       "filename": "random_forest.pkl"
     },
     "Logistic Regression": {
@@ -30,8 +30,8 @@
       "recall": 1.0,
       "f1_score": 1.0,
       "roc_auc": 1.0,
-      "training_time": 0.0064849853515625,
-      "prediction_time": 0.0002791881561279297,
+      "training_time": 0.008065223693847656,
+      "prediction_time": 0.00032830238342285156,
       "filename": "logistic.pkl"
     },
     "Support Vector Machine": {
@@ -40,8 +40,8 @@
       "recall": 1.0,
       "f1_score": 1.0,
       "roc_auc": 1.0,
-      "training_time": 0.05477619171142578,
-      "prediction_time": 0.0024595260620117188,
+      "training_time": 0.10243368148803711,
+      "prediction_time": 0.005400180816650391,
       "filename": "svm.pkl"
     }
   },

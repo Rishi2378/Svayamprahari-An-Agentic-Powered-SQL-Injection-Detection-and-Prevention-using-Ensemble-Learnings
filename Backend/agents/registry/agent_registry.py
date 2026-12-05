@@ -110,8 +110,6 @@ class AgentRegistry:
                                 # Instantiate the Agent class
                                 agent_instance = attr(
                                     agent_id=module_name,
-                                    agent_name=attr_name,
-                                    agent_type=module_name,
                                     priority=priority
                                 )
                                 

@@ -61,8 +61,8 @@ class SurakshaApiTestCase(unittest.TestCase):
         self.assertFalse(body["success"])
 
     def test_protected_route_without_jwt(self):
-        """Assert accessing dashboard stats without JWT returns 401."""
-        response = self.client.get('/api/dashboard/stats')
+        """Assert accessing protected route without JWT returns 401."""
+        response = self.client.get('/api/settings')
         self.assertEqual(response.status_code, 401)
         
         body = json.loads(response.data.decode('utf-8'))

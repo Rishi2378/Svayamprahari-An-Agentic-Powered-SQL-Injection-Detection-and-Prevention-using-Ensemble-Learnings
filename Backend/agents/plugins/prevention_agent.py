@@ -53,40 +53,40 @@ class PreventionAgent(BaseAgent):
                 from agents.orchestrator.orchestrator import OrchestratorAgent
                 app_instance = OrchestratorAgent().app
                 if not app_instance:
-                    logger.error("[PreventionAgent] Flask app instance not configured in Orchestrator.")
-                    return
-                with app_instance.app_context():
-                    # 1. Update LiveRequest dashboard feed
-                    live_req = LiveRequest(
-                        method=method,
-                        url=url,
-                        payload=payload_str,
-                        decision=db_status,
-                        confidence=confidence
-                    )
-                    db.session.add(live_req)
-                    
-                    # 2. Persist to AttackLog if suspicious/malicious
-                    if db_status in ["Blocked", "Logged"] or attack_type != "Safe":
-                        attack_log = AttackLog(
-                            client_ip=client_ip,
+                    logger.warning("[PreventionAgent] Flask app instance not configured in Orchestrator. Skipping DB writes.")
+                else:
+                    with app_instance.app_context():
+                        # 1. Update LiveRequest dashboard feed
+                        live_req = LiveRequest(
                             method=method,
                             url=url,
                             payload=payload_str,
-                            headers=json.dumps(request_data.get("headers", {})),
-                            cookies=json.dumps(request_data.get("cookies", {})),
-                            prediction=attack_type,
-                            confidence=confidence,
-                            risk_score=confidence,
-                            status=db_status,
-                            blocked=blocked,
-                            response_time=request_data.get("response_time", 0.0),
-                            threat_level=severity
+                            decision=db_status,
+                            confidence=confidence
                         )
-                        db.session.add(attack_log)
+                        db.session.add(live_req)
                         
-                    db.session.commit()
-                    logger.info(f"[PreventionAgent] DB persistence completed for transaction {transaction_id}.")
+                        # 2. Persist to AttackLog if suspicious/malicious
+                        if db_status in ["Blocked", "Logged"] or attack_type != "Safe":
+                            attack_log = AttackLog(
+                                client_ip=client_ip,
+                                method=method,
+                                url=url,
+                                payload=payload_str,
+                                headers=json.dumps(request_data.get("headers", {})),
+                                cookies=json.dumps(request_data.get("cookies", {})),
+                                prediction=attack_type,
+                                confidence=confidence,
+                                risk_score=confidence,
+                                status=db_status,
+                                blocked=blocked,
+                                response_time=request_data.get("response_time", 0.0),
+                                threat_level=severity
+                            )
+                            db.session.add(attack_log)
+                            
+                        db.session.commit()
+                        logger.info(f"[PreventionAgent] DB persistence completed for transaction {transaction_id}.")
             except Exception as e:
                 logger.error(f"[PreventionAgent] Failed to persist attack logs: {str(e)}")
             

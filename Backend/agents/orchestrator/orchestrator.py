@@ -19,6 +19,9 @@ class OrchestratorAgent(BaseAgent):
                 cls._instance._pre_init()
             return cls._instance
 
+    def __init__(self, *args, **kwargs):
+        pass
+
     def _pre_init(self):
         # Initialize BaseAgent fields
         super().__init__(
@@ -64,8 +67,11 @@ class OrchestratorAgent(BaseAgent):
 
         # 5. Start Orchestrator's own worker thread
         if not self.is_alive():
-            self.start()
-            logger.info("Orchestrator background thread started.")
+            try:
+                self.start()
+                logger.info("Orchestrator background thread started.")
+            except RuntimeError:
+                pass
 
 
     def execute(self, message):

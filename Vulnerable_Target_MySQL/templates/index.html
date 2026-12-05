@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Portal - Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .login-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 440px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 1.75rem;
+            color: #f1f5f9;
+            margin-bottom: 0.35rem;
+        }
+        .header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: #020617;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+        button {
+            width: 100%;
+            padding: 0.85rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 0.5rem;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        
+        /* Execution & Query Feedback Box */
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: none;
+            animation: fadeIn 0.2s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid #10b981;
+            color: #34d399;
+        }
+        .failure {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #f87171;
+        }
+        .sql-query {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2);
+            font-family: Consolas, monospace;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            word-break: break-all;
+        }
+        .badge-sqli {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="header">
+            <h1>Sign In</h1>
+            <p>Access your internal account</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username" placeholder="Enter username" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" autocomplete="off">
+            </div>
+
+            <button type="submit" id="submitBtn">Log In</button>
+        </form>
+
+        <div id="resultBox" class="result-box">
+            <div id="statusBadge"></div>
+            <div id="resultMsg" style="font-weight: 600;"></div>
+            <div class="sql-query" id="queryText"></div>
+            <div id="latencyText" style="margin-top: 0.4rem; color: #94a3b8; font-size: 0.75rem;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const resultBox = document.getElementById('resultBox');
+            const statusBadge = document.getElementById('statusBadge');
+            const resultMsg = document.getElementById('resultMsg');
+            const queryText = document.getElementById('queryText');
+            const latencyText = document.getElementById('latencyText');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Verifying...';
+
+            const payload = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            };
+
+            const t0 = performance.now();
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const t1 = performance.now();
+                const latency = ((t1 - t0) / 1000).toFixed(3);
+                const data = await response.json();
+
+                resultBox.style.display = 'block';
+                if (response.ok && data.success) {
+                    resultBox.className = 'result-box success';
+                    statusBadge.innerHTML = '<span class="badge-sqli" style="background:rgba(16,185,129,0.3); color:#6ee7b7;">AUTHENTICATED</span>';
+                    
+                    let userDetailsHtml = `<div><strong>${data.message}</strong></div>`;
+                    if (data.user) {
+                        const u = data.user;
+                        userDetailsHtml += `
+                            <div style="margin-top:0.5rem; font-size:0.82rem; line-height:1.4; color:#cbd5e1; border-top:1px solid rgba(255,255,255,0.1); padding-top:0.4rem;">
+                                <div><strong>Name:</strong> ${u.full_name || u.username} (${u.role || 'Member'})</div>
+                                <div><strong>Dept:</strong> ${u.department || 'N/A'} | <strong>City:</strong> ${u.city || 'N/A'}</div>
+                                <div><strong>Email:</strong> ${u.email} | <strong>Phone:</strong> ${u.phone || 'N/A'}</div>
+                                <div><strong>Salary:</strong> $${u.salary || 'N/A'}</div>
+                            </div>
+                        `;
+                    }
+                    resultMsg.innerHTML = userDetailsHtml;
+                } else {
+                    resultBox.className = 'result-box failure';
+                    statusBadge.innerHTML = '<span class="badge-sqli">FAILED / INTERCEPTED</span>';
+                    resultMsg.textContent = data.message || data.error;
+                }
+
+                queryText.textContent = 'SQL Executed: ' + data.executed_query;
+                latencyText.textContent = `⏱️ Execution Time: ${latency}s`;
+            } catch (err) {
+                resultBox.style.display = 'block';
+                resultBox.className = 'result-box failure';
+                statusBadge.innerHTML = '<span class="badge-sqli">ERROR</span>';
+                resultMsg.textContent = 'Connection Error: ' + err.message;
+                queryText.textContent = '';
+                latencyText.textContent = '';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Log In';
+            }
+        });
+    </script>
+
+</body>
+</html>
+
